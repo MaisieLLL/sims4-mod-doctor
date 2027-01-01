@@ -1,0 +1,57 @@
+{
+  "better_exceptions": {
+    "name": "Better Exceptions (BE)",
+    "role": "evidence",
+    "official_source": "https://www.twistedmexi.com/",
+    "detect_globs": ["{USER_DIR}/Mods/Tmex-*BetterExceptions*.ts4script"],
+    "notes": "游戏内 .ts4script 诊断模组，自动生成 BE-*Report.html 与增强 lastException。只能放在 Mods 根目录或 1 层子目录内。"
+  },
+  "sims4_mod_sieve": {
+    "name": "Sims 4 Mod Sieve",
+    "role": "execution",
+    "official_source": "https://github.com/stella-wood/Sims4ModSieve/releases/latest",
+    "detect_globs": [
+      "%LOCALAPPDATA%/Programs/Sims4ModSieve/Sims4ModSieve.Cli.exe",
+      "%PROGRAMFILES%/Sims4ModSieve/Sims4ModSieve.Cli.exe"
+    ],
+    "notes": "MIT 开源中文工具，自带 AI-GUIDE.md。核心扫描与安全文件操作执行层。安装包自带 .sha256，核对后再运行；也可用 --cli 或 SIMS4_SIEVE_CLI 指定。"
+  },
+  "s4ti": {
+    "name": "Sims 4 Tray Importer (S4TI)",
+    "role": "assets",
+    "official_source": "https://luniversims.com/files/file/73-sims-4-tray-importer/",
+    "detect_globs": [
+      "C:/Program Files*/Sims 4 Tray Importer/*.exe",
+      "%LOCALAPPDATA%/Programs/Sims 4 Tray Importer/*.exe"
+    ],
+    "notes": "导出/导入 Sims、房屋、地块及配套 CC（Export with CC）；查 Tray 条目缺失的 CC 和重复项。"
+  },
+  "sims4_studio": {
+    "name": "Sims 4 Studio (S4S)",
+    "role": "repair",
+    "official_source": "https://sims4studio.com/",
+    "detect_globs": [
+      "C:/Program Files*/Sims 4 Studio/*.exe",
+      "%LOCALAPPDATA%/Programs/Sims 4 Studio/*.exe"
+    ],
+    "notes": "Batch Fixes 批量修复、检查 package 内部资源、合并包拆分、STBL 汉化编辑。Batch Fix 只针对明确记录的补丁问题。"
+  },
+  "s4pe": {
+    "name": "s4pe",
+    "role": "repair",
+    "official_source": "https://sims4studio.com/ (Tools 区)",
+    "detect_globs": [
+      "C:/Program Files*/s4pe/*.exe",
+      "%USERPROFILE%/Desktop/s4pe*.exe",
+      "%USERPROFILE%/Downloads/s4pe*.exe"
+    ],
+    "notes": "底层 DBPF package 查看与编辑，兜底工具。"
+  },
+  "mccc": {
+    "name": "MC Command Center (MCCC)",
+    "role": "evidence",
+    "official_source": "https://mccommandcenter.com/",
+    "detect_globs": ["{USER_DIR}/Mods/**/mc_cmd_center.log", "{USER_DIR}/Mods/**/MCCC*.ts4script"],
+    "notes": "自带日志与人口/剧情控制，注意其版本需与游戏补丁匹配。"
+  }
+}
