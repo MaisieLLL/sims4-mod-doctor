@@ -1,7 +1,7 @@
 ---
 name: sims4-mod-doctor
-description: 《模拟人生4·崩溃·冲突·万物归位·超级无敌修理大师》。This skill should be used whenever a user needs help with The Sims 4 (TS4) mods or game stability: finding where a mod comes from, checking whether a mod is safe to install, crashes, freezing on load, LastException / Better Exceptions reports, UI or CAS glitches, broken or outdated mods, duplicate or conflicting mod files, correct file placement and folder depth, patch-day breakage, installing new mods safely, exporting or importing saves / Sims / houses / lots, and operating diagnostic tools such as Sims 4 Mod Sieve, Better Exceptions, Sims 4 Tray Importer and Sims 4 Studio. Trigger on Chinese or English mentions of 模拟人生4, TS4, mods, 模组, 找mod, 去哪下载, 能装吗, 装前检查, preflight, find mod, install mod, 闪退, 报错, 卡加载, 冲突, 排查, 修mod, 装mod, 存档导出, 小人房屋打包.
-version: 1.1.0
+description: 《模拟人生4·崩溃·冲突·万物归位·超级无敌修理大师》。This skill should be used whenever a user needs help with The Sims 4 (TS4) mods or game stability: finding where a mod comes from, checking whether a mod is safe to install, crashes, freezing on load, LastException / Better Exceptions reports, UI or CAS glitches, broken or outdated mods, duplicate or conflicting mod files, correct file placement and folder depth, patch-day breakage, patch-day health check, must-fix list and update order, installing new mods safely, exporting or importing saves / Sims / houses / lots, and operating diagnostic tools such as Sims 4 Mod Sieve, Better Exceptions, Sims 4 Tray Importer and Sims 4 Studio. Trigger on Chinese or English mentions of 模拟人生4, TS4, mods, 模组, 找mod, 去哪下载, 能装吗, 装前检查, preflight, find mod, install mod, 闪退, 报错, 卡加载, 冲突, 排查, 修mod, 装mod, 存档导出, 小人房屋打包, 补丁日, 更新后体检, 一键体检, patch day, 必坏清单, 更新顺序.
+version: 1.2.0
 license: MIT
 ---
 
@@ -45,6 +45,7 @@ license: MIT
 ## 七步维修闭环
 
 1. **环境探测**：运行 `scripts/detect_env.py`，自动定位重定向后的用户数据目录、游戏版本、`Options.ini` 开关、`Resource.cfg` 加载规则、Mods / Tray / saves 规模、已装工具。**不要假设文档在 `C:\Users\<user>\Documents`。** 需要覆盖时可用 `--user-dir` / `--game-root`。
+   > 补丁日 / 更新后首次检查：直接用 `scripts/patch_day.py` 一次跑完第 1–4 步并产出必坏清单与更新顺序，见下方「补丁日一键体检闭环」。
 2. **证据采集**：运行 `scripts/be_parser.py`（`--dir` 可省略，自动定位）解析 `BE-ExceptionReport.html`、`BE-UIExceptionReport.html`、`lastException*.txt`、`lastUIException*.txt`；结合用户描述的症状、出现时机、最近装了什么。
 3. **静态体检**：若 Sims 4 Mod Sieve 已装，通过 `scripts/sieve_adapter.py` 依次跑 `check-health`（可加 `--tray`）、`scan-conflicts`（含重复与脚本碰撞）、`analyze-logs`。适配器会自动探测 CLI，也可用 `--cli` 或环境变量 `SIMS4_SIEVE_CLI` 指定。报告结构见 `references/sieve_guide.md`。
 4. **分级**：把 Sieve 报告与 BE 证据放进同一诊断目录，运行 `scripts/grade_report.py --diagnostics <目录> --out <目录>`，自动合并成 `grading.json` 与 `authorization_brief.md`（L0 / L1 / L2）。可用 `--user-dir` / `--mods-root` 指定路径。优先处理「报错日志点名 + 报告里有碰撞/旧版本/损坏」的项；大量重复先找目录级规律（备份目录被塞进 Mods），不逐文件点。
@@ -60,6 +61,16 @@ license: MIT
 2. **预检**：用户自己从官方页把文件下到 Mods 外，跑 `scripts/preflight.py --path "<下载文件或目录>" --json "<报告>"`（只读）。按 `block / warn / ok` 三档讲清，`block` 给修复路径（重下 / 解压 / 挪层级）。
 3. **授权安装**：仍走闸门 1。同名文件不覆盖，先问「替换 / 并存 / 跳过」；替换旧版先 `Sieve disable` 再放新版；逐文件记 SHA-256 台账。
 4. **装后验证**：重启游戏（重勾模组后不要先存档）→ 看新 BE 报告与日志 → 无新增异常才算装成，有异常立刻撤回。
+
+## 补丁日一键体检闭环
+
+游戏更新后，用户说「补丁日 / 更新后进不去 / 一键体检 / 哪些 mod 必坏 / 先更新哪个」时走这条线，细节见 `references/patch_day_playbook.md`：
+
+1. **只读体检**：运行 `scripts/patch_day.py --compat "<用户提供的兼容表.csv>" --out "<输出目录>"`（首次或版本刚变时加 `--record-state` 记基线）。它自动合并三源证据：BE 报告与 `lastException`（运行时真实报错）、Sieve 静态扫描（损坏 / 异常健康项）、用户自备的补丁兼容状态表（按文件名匹配），产出 `patch_day.json` + `patch_day_brief.md`。
+2. **解读三档**：**必坏（L0）** = 兼容表 Broken/Obsolete、BE Broken 段、BE 高置信 ≥70%、Sieve 损坏或健康异常；**可能坏（L1）** = BE 点名、低置信可能原因、日志调用栈提到、兼容表 Minor；**仅参考（watch）** = 仅脚本模块碰撞，不纳入更新顺序。静态证据只定级，不等于实测确认。
+3. **给更新顺序**：按批次推进——诊断与前置框架（MCCC / BE / XML Injector / 核心库）→ 脚本核心 `.ts4script` → UI 与玩法包 → 外观 CC；同批内必坏优先。每批更新后重启验证、复跑体检（`--diagnostics <上次输出目录>`），异常减少再进下一批。
+4. **兼容表由用户提供**：技能不内置、不抓取、不推荐站点；用户自行从社区兼容表导出 CSV（`name,status` 两列即可）或手写小表。没有兼容表时必坏只来自 BE + Sieve（需要进过游戏才有报错），要在回复里写明覆盖不全。兼容表按文件名匹配，改名或汉化包会落「未收录」，不等于没问题。
+5. **授权不变**：体检本身零文件改动；必坏清单的换新版 / `.off` 禁用 / 删除仍走闸门 1（先预览，再 `--confirmed-by-user`，再记台账）。`Options.ini` 里模组开关被 EA 关掉时，先提醒「重勾 → 重启 → 不要先存档」。
 
 ## 工具栈与调度
 
@@ -77,6 +88,7 @@ license: MIT
 - 游戏更新后 EA 会自动关闭模组开关，先查 `Options.ini` 的 `modsdisabled` / `scriptmodsenabled`，并提醒用户「重勾模组后重启，不要先存档」
 - 清理缓存（`localthumbcache.package` 等）前先备份；移除 CC 不会删除小人，但存档中已引用该 CC 的物品会消失
 - 二进制损坏的 `.package` / `.ts4script` 不可凭空修复，只能重下；能修的是安装形态（层级、重复、旧版、缺失依赖、缓存、可批量修复的 CC）
+- 补丁日体检只读：基础产物与版本基线写在 `<用户数据目录>/_repair_master/`（不在 Mods 内）；只有显式 `--record-state` 才写 `patch_state.json`
 
 ## 资源索引
 
@@ -86,10 +98,12 @@ license: MIT
 - `scripts/sieve_adapter.py` — Sieve CLI 封装与预览/执行门禁
 - `scripts/grade_report.py` — 多源证据合并与 L0/L1/L2 授权清单生成
 - `scripts/preflight.py` — 装前预检（只读）：文件完整性、压缩包、同名/疑似新旧版、层级越界
+- `scripts/patch_day.py` — 补丁日一键体检（只读）：BE + Sieve + 兼容状态表 → 必坏清单、更新顺序、版本变化检测
 - `scripts/ledger.py` — 追加式操作台账
 - `scripts/tool_registry.py` — 工具探测与登记
 - `references/toolchain.md` — 官方工具清单、来源、校验
 - `references/find_and_preflight.md` — 找 mod 按需检索与装前预检/安装/验证流程
+- `references/patch_day_playbook.md` — 补丁日一键体检：兼容表格式、判定规则、更新顺序、授权边界
 - `references/sieve_guide.md` — Sieve CLI 命令、JSON 字段、分级映射
 - `references/be_report_schema.md` — BE 报告结构与字段
 - `references/placement_rules.md` — 安放位置、层级、依赖、更新规则

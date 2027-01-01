@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2.0
+
+- 新增「补丁日一键体检」：`scripts/patch_day.py`（只读）+ `references/patch_day_playbook.md`
+  - 一条命令合并三源证据：BE 报告 / `lastException`、Sieve `check-health` / `scan-conflicts` / `analyze-logs`、用户自备的兼容状态表（CSV / JSON，列名与分隔符容错）
+  - 产出 `patch_day.json` + `patch_day_brief.md`：必坏清单（L0）、可能坏（L1）、仅参考（watch）、更新顺序、兼容表统计、未对应线索、授权选项
+  - 必坏判定：兼容表 Broken/Obsolete、BE Broken 段、BE 高置信 ≥70%、Sieve 损坏或健康检查异常；可能坏：BE 点名、低置信可能原因、日志调用栈、兼容表 Minor；仅有脚本模块碰撞的项降为 watch，不纳入更新顺序
+  - 更新顺序：按批次「诊断与前置框架 → 脚本核心 `.ts4script` → UI 与玩法包 → 外观 CC」，同批内必坏优先；层级按扩展名、文件名与兼容表分类推断并注明依据
+  - 版本基线：`--record-state` 记录当前游戏版本到 `_repair_master/patch_state.json`，下次自动标出「旧 → 新」的版本变化；同步检查 `Options.ini` 的模组开关并警告
+  - 支持 `--diagnostics <目录>` 复用已有扫描结果快速复检；`--out` 禁止指向 Mods 内
+  - 兼容表按文件名匹配（精确 → 去扩展名 → 宽松归一化），写死扩展名的条目不会跨类型误配；未收录只计数并明确提示「不代表没问题」
+- 修复 `common.read_text` 解码顺序：先按 BOM / UTF-8 / GBK，再按含 NUL 字节判定 UTF-16，避免把 UTF-8 中文 CSV 误当 UTF-16 解码成乱码
+- 修复 `GameVersion.txt` 含 `\x00` 脏字节时版本号带脏字符的问题，改为按版本号正则提取
+- SKILL.md 增加「补丁日一键体检闭环」章节与触发词（补丁日 / 更新后体检 / 一键体检 / patch day / 必坏清单 / 更新顺序）；README 同步
+
 ## 1.1.0
 
 - 新增「找 mod 与装前预检」闭环：`references/find_and_preflight.md`

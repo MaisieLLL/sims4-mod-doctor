@@ -12,6 +12,7 @@
 |---|---|
 | 找 mod | 用户点名或提需求时按需联网检索，返回候选表（名称 / 作者 / 官方发布页 / 适配补丁 / 依赖 / 本机现状）；不内置站点清单、不代下 |
 | 装前预检 | 只读检查待装文件：DBPF/脚本容器完整性、未解压压缩包、同名与疑似新旧版、层级越界，给出 block / warn / ok 与建议安装路径 |
+| 补丁日体检 | 一条命令合并 BE 报错、Sieve 扫描与用户自备的兼容状态表：给出必坏清单（L0）、可能坏（L1）、按「前置框架 → 脚本核心 → UI/玩法包 → 外观 CC」排好的更新顺序，并检测游戏版本变化与模组开关状态 |
 | 环境探测 | 自动识别重定向后的用户数据目录、游戏版本、`Options.ini` 开关、`Resource.cfg` 加载层数、Mods / Tray / 存档规模 |
 | 证据解析 | 解析 Better Exceptions 的 Full / UI HTML 报告，以及 `lastException*.txt` / `lastUIException*.txt` XML |
 | 静态体检 | 调用 Sims 4 Mod Sieve 做健康检查、重复文件、TGI 资源重叠、脚本模块碰撞、日志调用栈归因 |
@@ -87,7 +88,13 @@ python scripts/sieve_adapter.py action disable --path "<文件>" --apply \
 
 # 7. 装前预检（只读）：检查下载到 Mods 外的文件能不能装
 python scripts/preflight.py --path "<下载的文件或目录>" --json ./preflight.json
+
+# 8. 补丁日一键体检（只读）：BE + Sieve + 兼容状态表 → 必坏清单与更新顺序
+python scripts/patch_day.py --compat "<你导出的兼容表.csv>" --out ./patch_day --record-state
+python scripts/patch_day.py --diagnostics ./patch_day --compat "<兼容表.csv>" --out ./patch_day   # 复用已有扫描，快速复检
 ```
+
+兼容表由用户自行准备（社区补丁兼容表导出的 CSV，或手写 `name,status` 两列）；技能不内置站点清单、不抓取、不代下。
 
 路径覆盖：`--user-dir` / `--game-root` / `--mods-root` / `--cli`，或设环境变量 `SIMS4_SIEVE_CLI`。台账与状态默认写在 `<用户数据目录>\_repair_master\`，**不在 Mods 目录内**。
 
@@ -109,9 +116,10 @@ sims4-mod-doctor/
 │   ├── sieve_adapter.py           # Sieve CLI 封装与执行门禁
 │   ├── grade_report.py            # 多源证据合并与分级清单
 │   ├── preflight.py               # 装前预检（只读）
+│   ├── patch_day.py               # 补丁日一键体检：必坏清单 + 更新顺序（只读）
 │   ├── ledger.py                  # 追加式台账与快照
 │   └── tool_registry.py           # 外部工具探测与登记
-├── references/                    # 工具链、找mod与预检、报告结构、安放规则、报错速查、问答手册
+├── references/                    # 工具链、找mod与预检、补丁日体检、报告结构、安放规则、报错速查、问答手册
 └── assets/                        # 授权模板、报告模板、工具定义
 ```
 
@@ -127,4 +135,4 @@ MIT — 见 [LICENSE](LICENSE)。
 
 ## English Summary
 
-`sims4-mod-doctor` is an agent skill for The Sims 4 mod maintenance: environment discovery, Better Exceptions / LastException parsing, Sims 4 Mod Sieve orchestration, L0/L1/L2 severity grading, a two-stage authorization gate (no file changes without explicit consent), preview-then-apply with SHA-256 guarded operations, and an append-only rollback ledger. It is **content-neutral**: it never promotes or links third-party download sites, but handles any mod the user brings for diagnosis, installation or repair with the exact same workflow. License: MIT.
+`sims4-mod-doctor` is an agent skill for The Sims 4 mod maintenance: environment discovery, Better Exceptions / LastException parsing, Sims 4 Mod Sieve orchestration, a one-shot patch-day check (BE + Sieve + user-supplied compatibility table, producing a must-fix list and an update order), L0/L1/L2 severity grading, a two-stage authorization gate (no file changes without explicit consent), preview-then-apply with SHA-256 guarded operations, and an append-only rollback ledger. It is **content-neutral**: it never promotes or links third-party download sites, but handles any mod the user brings for diagnosis, installation or repair with the exact same workflow. License: MIT.

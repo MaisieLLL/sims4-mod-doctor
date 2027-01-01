@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Shared environment discovery. No hardcoded personal paths, drive letters or usernames."""
 
+import codecs
 import glob
 import os
 import re
@@ -148,14 +149,32 @@ def default_state_dir(user_dir=None):
     return Path.home() / ".sims4_mod_doctor"
 
 
-def read_text(path, limit=None):
-    raw = Path(path).read_bytes()
-    for enc in ("utf-16", "utf-8-sig", "utf-8", "gbk"):
+def _decode_bytes(raw):
+    """Decode text robustly. BOM first, then UTF-8, then GBK, then BOM-less UTF-16.
+
+    Older versions tried UTF-16 before UTF-8, which garbled any even-length UTF-8
+    file (e.g. a Chinese CSV) because almost any byte pair is valid UTF-16.
+    """
+    if raw.startswith(codecs.BOM_UTF8):
+        return raw.decode("utf-8-sig", errors="replace")
+    if raw.startswith(codecs.BOM_UTF16_LE) or raw.startswith(codecs.BOM_UTF16_BE):
+        return raw.decode("utf-16", errors="replace")
+    sample = raw[:4096]
+    if sample and sample.count(b"\x00") > max(len(sample) // 6, 1):
         try:
-            text = raw.decode(enc)
-            if "\x00" not in text:
-                return text[:limit] if limit else text
+            return raw.decode("utf-16")
         except UnicodeDecodeError:
-            continue
-    fallback = raw.decode("utf-8", errors="replace")
-    return fallback[:limit] if limit else fallback
+            pass
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        pass
+    try:
+        return raw.decode("gbk")
+    except UnicodeDecodeError:
+        return raw.decode("utf-8", errors="replace")
+
+
+def read_text(path, limit=None):
+    text = _decode_bytes(Path(path).read_bytes())
+    return text[:limit] if limit else text
