@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.1
+
+- 兼容 SkillHub 上传校验：`SKILL.md` frontmatter 补齐 `slug` / `displayName`，`description` 去掉 ASCII 冒号加空格（`stability: finding` → `stability - finding`），避免平台简易解析器读错或截断
+- 新增 SkillHub 专用发布包：剔除 `.gitignore`，`LICENSE` 以 `LICENSE.md` 入包（平台白名单不接受无扩展名文件，且没有排除机制）
+- 无功能改动
+
 ## 1.2.0
 
 - 新增「补丁日一键体检」：`scripts/patch_day.py`（只读）+ `references/patch_day_playbook.md`

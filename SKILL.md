@@ -1,7 +1,9 @@
 ---
 name: sims4-mod-doctor
-description: 《模拟人生4·崩溃·冲突·万物归位·超级无敌修理大师》。This skill should be used whenever a user needs help with The Sims 4 (TS4) mods or game stability: finding where a mod comes from, checking whether a mod is safe to install, crashes, freezing on load, LastException / Better Exceptions reports, UI or CAS glitches, broken or outdated mods, duplicate or conflicting mod files, correct file placement and folder depth, patch-day breakage, patch-day health check, must-fix list and update order, installing new mods safely, exporting or importing saves / Sims / houses / lots, and operating diagnostic tools such as Sims 4 Mod Sieve, Better Exceptions, Sims 4 Tray Importer and Sims 4 Studio. Trigger on Chinese or English mentions of 模拟人生4, TS4, mods, 模组, 找mod, 去哪下载, 能装吗, 装前检查, preflight, find mod, install mod, 闪退, 报错, 卡加载, 冲突, 排查, 修mod, 装mod, 存档导出, 小人房屋打包, 补丁日, 更新后体检, 一键体检, patch day, 必坏清单, 更新顺序.
-version: 1.2.0
+description: 《模拟人生4·崩溃·冲突·万物归位·超级无敌修理大师》。This skill should be used whenever a user needs help with The Sims 4 (TS4) mods or game stability - finding where a mod comes from, checking whether a mod is safe to install, crashes, freezing on load, LastException / Better Exceptions reports, UI or CAS glitches, broken or outdated mods, duplicate or conflicting mod files, correct file placement and folder depth, patch-day breakage, patch-day health check, must-fix list and update order, installing new mods safely, exporting or importing saves / Sims / houses / lots, and operating diagnostic tools such as Sims 4 Mod Sieve, Better Exceptions, Sims 4 Tray Importer and Sims 4 Studio. Trigger on Chinese or English mentions of 模拟人生4, TS4, mods, 模组, 找mod, 去哪下载, 能装吗, 装前检查, preflight, find mod, install mod, 闪退, 报错, 卡加载, 冲突, 排查, 修mod, 装mod, 存档导出, 小人房屋打包, 补丁日, 更新后体检, 一键体检, patch day, 必坏清单, 更新顺序.
+slug: sims4-mod-doctor
+displayName: 模拟人生4·崩溃·冲突·万物归位·超级无敌修理大师
+version: 1.2.1
 license: MIT
 ---
 
