@@ -10,6 +10,8 @@
 
 | 能力 | 说明 |
 |---|---|
+| 找 mod | 用户点名或提需求时按需联网检索，返回候选表（名称 / 作者 / 官方发布页 / 适配补丁 / 依赖 / 本机现状）；不内置站点清单、不代下 |
+| 装前预检 | 只读检查待装文件：DBPF/脚本容器完整性、未解压压缩包、同名与疑似新旧版、层级越界，给出 block / warn / ok 与建议安装路径 |
 | 环境探测 | 自动识别重定向后的用户数据目录、游戏版本、`Options.ini` 开关、`Resource.cfg` 加载层数、Mods / Tray / 存档规模 |
 | 证据解析 | 解析 Better Exceptions 的 Full / UI HTML 报告，以及 `lastException*.txt` / `lastUIException*.txt` XML |
 | 静态体检 | 调用 Sims 4 Mod Sieve 做健康检查、重复文件、TGI 资源重叠、脚本模块碰撞、日志调用栈归因 |
@@ -82,6 +84,9 @@ python scripts/grade_report.py --diagnostics . --out .
 python scripts/sieve_adapter.py action disable --path "<文件>" --json -
 python scripts/sieve_adapter.py action disable --path "<文件>" --apply \
   --confirmed-by-user "用户授权 L1 第 N 项" --json -
+
+# 7. 装前预检（只读）：检查下载到 Mods 外的文件能不能装
+python scripts/preflight.py --path "<下载的文件或目录>" --json ./preflight.json
 ```
 
 路径覆盖：`--user-dir` / `--game-root` / `--mods-root` / `--cli`，或设环境变量 `SIMS4_SIEVE_CLI`。台账与状态默认写在 `<用户数据目录>\_repair_master\`，**不在 Mods 目录内**。
@@ -103,9 +108,10 @@ sims4-mod-doctor/
 │   ├── be_parser.py               # BE HTML / lastException XML 解析
 │   ├── sieve_adapter.py           # Sieve CLI 封装与执行门禁
 │   ├── grade_report.py            # 多源证据合并与分级清单
+│   ├── preflight.py               # 装前预检（只读）
 │   ├── ledger.py                  # 追加式台账与快照
 │   └── tool_registry.py           # 外部工具探测与登记
-├── references/                    # 工具链、报告结构、安放规则、报错速查、问答手册
+├── references/                    # 工具链、找mod与预检、报告结构、安放规则、报错速查、问答手册
 └── assets/                        # 授权模板、报告模板、工具定义
 ```
 
